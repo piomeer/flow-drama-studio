@@ -33,6 +33,23 @@ export const AssetRegistrySchema = z.strictObject({
 });
 
 const mediaStatus = z.enum(['pending', 'generated', 'approved', 'rejected']);
+const StoryboardPanelSchema = z.strictObject({
+  moment: text,
+  framing: text,
+  action: text,
+  mustAvoid: z.array(text).optional(),
+});
+const StoryboardSchema = z.strictObject({
+  layout: z.enum(['2x1', '3x1', '2x2']),
+  panels: z.array(StoryboardPanelSchema).min(2).max(4),
+  outputFile: relativeMediaPath.optional(),
+});
+const StateLedgerEntrySchema = z.strictObject({
+  subject: text,
+  captureId: text,
+  state: text,
+  mustAvoid: z.array(text).optional(),
+});
 const KeyframeSchema = z.strictObject({
   model: z.enum(['nano_banana_3', 'nano_banana_2_1', 'nano_banana_2_lite', 'nano_banana_pro']),
   thinking: z.enum(['low', 'medium', 'high']).optional(),
@@ -46,6 +63,7 @@ const KeyframeSchema = z.strictObject({
 const CaptureSchema = z.strictObject({
   id: text,
   refAssets: z.array(text).min(1),
+  storyboard: StoryboardSchema.optional(),
   keyframe: KeyframeSchema,
   endKeyframe: KeyframeSchema.optional(),
   video: z.strictObject({
@@ -111,6 +129,7 @@ export const EpisodeSpecSchema = z.strictObject({
     portrait: z.strictObject({ ...renderSettings.shape, layout: z.literal('portrait-framed').default('portrait-framed') }),
   }),
   captures: z.array(CaptureSchema).min(1),
+  stateLedger: z.array(StateLedgerEntrySchema).optional(),
   timeline: z.array(TimelineShotSchema).min(1),
 });
 

@@ -38,6 +38,8 @@ description: >-
 - Unit 3 起默认使用 v2 新画风角色母图（`eng/assets/characters_v2/`：`char.xiaoyu_v2`、`char.brother_v2`、`char.leo_v2`）搭配 `style.2d_v2`（`style_anchors/2d_v2_main.jpg`），避免混挂旧版 `scene.courtyard` 导致画风回弹；若本集使用非庭院新场景（如室内客厅），严禁挂入庭院参考图。
 
 - 复用 `eng/assets/assets.json` 的参考图、`promptAnchor` 和 `globalStyle`，保持深棕线稿、暖色平涂与手绘 2D 场景质感（场景随剧情变化，不在全局守卫中写死固定场景）。新增角色、场景或道具前请用户确认，再登记资产。
+- **素底多视角转面角色母图（Turnaround Sheet + Signature Pose）**：新增常驻角色或升级角色母图时，优先用 `Nano Banana 3` 在纯浅灰/纯白素底上生成包含「正面 / 3/4 侧面 / 正侧面 / 背面 + 1 个高频招牌动作」的全身转面图，能显著提升转身、背影与大幅侧脸镜头的角色稳定性。
+- **镜间物理状态台账（`stateLedger`）与可选分镜接触表（`storyboard`）**：涉及道具交接、开合或数量变化的剧集，可在 `episode-spec.json` 顶层填写可选 `stateLedger[]`（声明 `subject`、`captureId`、`state`、`mustAvoid`），编译时会自动透传到 `flow-videos.json` 与分镜提示词；对大幅动作或 `start_end` 双帧镜头，可在对应 `capture` 中加选填 `storyboard`（`2x1` / `3x1` / `2x2`），编译后在 `flow-keyframes.json` 生成 `storyboardPrompt` 先出接触表预演站位与道具数量。
 - 道具与构图沿用母版时，直接选取 `style_anchors/2d_main.jpg` 对应的 Flow 图作 `Start Frame`。仍须先展示 `2K` 首帧并等用户明确回复 `通过`。
 - **分镜时长与剪辑策略**：默认 `Omni 1.2 Flash` 采用 `4–7s` 中近景单人开口镜头（按秒计费，1 积分/秒）；若备选切回 `Veo 3.1 - Lite`（8 秒固定 10 积分），可用 `One-Shot-Two-Cut` 将 `shot-Xa` 和 `shot-Xb` 放入同一条 8 秒原片并在时间轴分别裁切以省积分。
 

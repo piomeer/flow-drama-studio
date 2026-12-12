@@ -11,12 +11,32 @@
     "portrait": { "width": 1080, "height": 1920 }
   },
   "bgmSrc": "bgm.jaunty",
-  "bgmDucking": true,
-  "bgmDuckingRatio": 0.35,
+  "bgmDucking": {
+    "enabled": true,
+    "duckedRatio": 0.35
+  },
   "captures": [
     {
       "id": "S01",
       "refAssets": ["char.xiaoyu_v2", "scene.living_room_v2", "style.2d_v2"],
+      "storyboard": {
+        "layout": "2x1",
+        "outputFile": "keyframes/S01_board.jpg",
+        "panels": [
+          {
+            "moment": "0s opening beat",
+            "framing": "2D eye-level medium shot behind the low wooden coffee table",
+            "action": "Xiaoyu stands behind the coffee table holding one teal-blue retro schoolbag upright with both hands.",
+            "mustAvoid": ["Only one schoolbag in frame", "Keep the schoolbag flap closed"]
+          },
+          {
+            "moment": "4s closing beat",
+            "framing": "2D eye-level medium close-up with gentle push-in",
+            "action": "Xiaoyu holds the schoolbag slightly forward with bright eyes and a closed expectant smile.",
+            "mustAvoid": ["Do not add extra bags on the table"]
+          }
+        ]
+      },
       "keyframe": {
         "model": "nano_banana_3",
         "thinking": "medium",
@@ -36,6 +56,14 @@
         "status": "pending",
         "outputFile": "raw_videos/S01.mp4"
       }
+    }
+  ],
+  "stateLedger": [
+    {
+      "subject": "prop.schoolbag",
+      "captureId": "S01",
+      "state": "One teal-blue retro schoolbag with front buckles fastened, held by Xiaoyu with both hands.",
+      "mustAvoid": ["Do not duplicate the schoolbag", "Do not open the flap"]
     }
   ],
   "timeline": [

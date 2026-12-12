@@ -50,7 +50,7 @@ npm run test:tts-audit
   - [x] Explicit 4-part `AUDIO:` block (including `Not heard:` exclusions) to reduce background music bleed.
   - [x] Second-by-second / interval beat choreography and self-contained `FINAL FRAME:` anchors.
   - [x] Mechanical pre-flight linter rules in `episode:validate` (backward-reference detection, token-bleed checks, em-dash & missing `AUDIO:` warnings).
-  - [ ] State ledger verification & optional `2x1` / `3x1` storyboard contact-sheet previewing + multi-view turnaround character sheets.
+  - [x] State ledger verification (`stateLedger`) & optional `2x1` / `3x1` / `2x2` storyboard contact-sheet compiler + multi-view turnaround character sheet guidelines.
 
 ## Acknowledgements / 致谢
 

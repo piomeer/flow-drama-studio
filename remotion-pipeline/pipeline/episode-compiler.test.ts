@@ -824,3 +824,85 @@ test('pre-flight prompt linter warns on em dashes and missing AUDIO blocks on pe
     false,
   );
 });
+
+test('stateLedger validates capture references, blocks duplicates, and propagates into video queue', () => {
+  const spec = structuredClone(loadSpec());
+  const registry = loadRegistry();
+  spec.stateLedger = [
+    {
+      subject: 'prop.schoolbag',
+      captureId: 'S02',
+      state: 'Closed with front buckles fastened, held in both hands.',
+      mustAvoid: ['Do not duplicate the schoolbag'],
+    },
+    { subject: 'prop.schoolbag', captureId: 'S02', state: 'Duplicate entry.' },
+    { subject: 'prop.other', captureId: 'S99', state: 'Unknown capture.' },
+  ];
+  const bad = lint(spec);
+  assert.equal(bad.valid, false);
+  assert.deepEqual(
+    bad.errors
+      .filter(({ code }) => code === 'INVALID_STATE_LEDGER_CAPTURE' || code === 'DUPLICATE_STATE_LEDGER_ENTRY')
+      .map(({ code, path: issuePath }) => [code, issuePath]),
+    [
+      ['DUPLICATE_STATE_LEDGER_ENTRY', 'stateLedger[1]'],
+      ['INVALID_STATE_LEDGER_CAPTURE', 'stateLedger[2].captureId'],
+    ],
+  );
+
+  spec.stateLedger = [spec.stateLedger[0]];
+  assert.equal(lint(spec).valid, true);
+  const queue = buildVideoQueue(spec, registry, episodeDir);
+  const s02 = queue.completed.find(({ captureId }) => captureId === 'S02') as { stateLedger?: unknown[] };
+  const s01 = queue.completed.find(({ captureId }) => captureId === 'S01') as { stateLedger?: unknown[] };
+  assert.deepEqual(s02.stateLedger, [{
+    subject: 'prop.schoolbag',
+    state: 'Closed with front buckles fastened, held in both hands.',
+    mustAvoid: ['Do not duplicate the schoolbag'],
+  }]);
+  assert.equal(Object.hasOwn(s01, 'stateLedger'), false);
+});
+
+test('storyboard validates layout panel count and compiles contact-sheet prompt in keyframe queue', () => {
+  const spec = structuredClone(loadSpec());
+  const registry = loadRegistry();
+  spec.stateLedger = [
+    {
+      subject: 'prop.schoolbag',
+      captureId: 'S01',
+      state: 'One teal-blue schoolbag held upright.',
+      mustAvoid: ['Only one schoolbag in frame'],
+    },
+  ];
+  spec.captures[0].storyboard = {
+    layout: '3x1',
+    panels: [
+      { moment: '0s', framing: 'Medium shot', action: 'Xiaoyu lifts the bag.' },
+      { moment: '4s', framing: 'Medium close-up', action: 'Xiaoyu smiles.' },
+    ],
+  };
+  const bad = lint(spec);
+  assert.equal(bad.valid, false);
+  assert.ok(bad.errors.some(({ code, path: p }) => code === 'STORYBOARD_PANEL_COUNT_MISMATCH' && p === 'captures[0].storyboard.panels'));
+
+  spec.captures[0].storyboard = {
+    layout: '2x1',
+    outputFile: 'keyframes/S01_board.jpg',
+    panels: [
+      { moment: '0s', framing: 'Medium shot', action: 'Xiaoyu holds one teal-blue schoolbag.', mustAvoid: ['Do not add extra bags'] },
+      { moment: '4s', framing: 'Medium close-up', action: 'Xiaoyu tilts her head with a warm smile.' },
+    ],
+  };
+  assert.equal(lint(spec).valid, true);
+  const { items } = buildKeyframeQueue(spec, registry, assetsDir, episodeDir);
+  const s01 = items[0] as { storyboardLayout?: string; storyboardPrompt?: string; storyboardOutputFile?: string };
+  assert.equal(s01.storyboardLayout, '2x1');
+  assert.equal(s01.storyboardOutputFile, path.join(episodeDir, 'keyframes', 'S01_board.jpg'));
+  assert.match(s01.storyboardPrompt ?? '', /2x1 storyboard contact sheet/);
+  assert.match(s01.storyboardPrompt ?? '', /CONTINUITY STATE:/);
+  assert.match(s01.storyboardPrompt ?? '', /Only one schoolbag in frame/);
+  assert.match(s01.storyboardPrompt ?? '', /PANEL A - LEFT:/);
+  assert.match(s01.storyboardPrompt ?? '', /PANEL B - RIGHT:/);
+  assert.match(s01.storyboardPrompt ?? '', /Do not add extra bags/);
+  assert.equal(Object.hasOwn(items[1], 'storyboardPrompt'), false);
+});

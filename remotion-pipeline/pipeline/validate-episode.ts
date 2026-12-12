@@ -383,6 +383,47 @@ export function validateEpisodeSpec(
       }
     }
     checkFile(path.resolve(episodeDir, capture.video.outputFile), `${field}.video.outputFile`, 'MISSING_RAW_VIDEO');
+
+    if (capture.storyboard) {
+      const expectedPanels: Record<'2x1' | '3x1' | '2x2', number> = { '2x1': 2, '3x1': 3, '2x2': 4 };
+      const expectedCount = expectedPanels[capture.storyboard.layout];
+      if (capture.storyboard.panels.length !== expectedCount) {
+        errors.push({
+          code: 'STORYBOARD_PANEL_COUNT_MISMATCH',
+          path: `${field}.storyboard.panels`,
+          message: `${capture.id} storyboard layout ${capture.storyboard.layout} requires ${expectedCount} panels, got ${capture.storyboard.panels.length}.`,
+        });
+      }
+      for (const [panelIndex, panel] of capture.storyboard.panels.entries()) {
+        const panelAudit = lintPromptPreflight(panel.action, 'keyframe', `${field}.storyboard.panels[${panelIndex}].action`);
+        errors.push(...panelAudit.errors);
+        warnings.push(...panelAudit.warnings);
+      }
+    }
+  }
+
+  const seenLedgerKeys = new Set<string>();
+  for (const [index, entry] of (spec.stateLedger ?? []).entries()) {
+    const ledgerField = `stateLedger[${index}]`;
+    if (!captureIds.has(entry.captureId)) {
+      errors.push({
+        code: 'INVALID_STATE_LEDGER_CAPTURE',
+        path: `${ledgerField}.captureId`,
+        message: `Unknown capture in stateLedger: ${entry.captureId}`,
+      });
+    }
+    const ledgerKey = `${entry.captureId}::${entry.subject.toLowerCase()}`;
+    if (seenLedgerKeys.has(ledgerKey)) {
+      errors.push({
+        code: 'DUPLICATE_STATE_LEDGER_ENTRY',
+        path: ledgerField,
+        message: `Duplicate stateLedger entry for ${entry.captureId} and subject "${entry.subject}".`,
+      });
+    }
+    seenLedgerKeys.add(ledgerKey);
+    const stateAudit = lintPromptPreflight(entry.state, 'keyframe', `${ledgerField}.state`);
+    errors.push(...stateAudit.errors);
+    warnings.push(...stateAudit.warnings);
   }
 
   for (const [index, shot] of spec.timeline.entries()) {

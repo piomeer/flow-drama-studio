@@ -27,6 +27,58 @@ interface CompileResult extends EpisodeValidation {
   outputFiles: string[];
 }
 
+const STORYBOARD_ORDERS: Record<'2x1' | '3x1' | '2x2', string[]> = {
+  '2x1': ['LEFT', 'RIGHT'],
+  '3x1': ['LEFT', 'CENTRE', 'RIGHT'],
+  '2x2': ['TOP LEFT', 'TOP RIGHT', 'BOTTOM LEFT', 'BOTTOM RIGHT'],
+};
+
+/**
+ * Compiles a pure-positive 2D storyboard contact-sheet prompt for Nano Banana 3
+ * combining globalStyle, asset promptAnchors, matching stateLedger entries, and panels.
+ */
+export function buildStoryboardPrompt(
+  capture: EpisodeSpec['captures'][number],
+  spec: EpisodeSpec,
+  registry: AssetRegistry,
+): string {
+  const storyboard = capture.storyboard;
+  if (!storyboard) {
+    throw new Error(`Capture ${capture.id} does not define a storyboard.`);
+  }
+  const { imageStylePrefix, imageStyleSuffix } = registry.globalStyle;
+  const anchors = [...new Set(capture.refAssets)].map((id) => registry.assets[id]?.promptAnchor).filter(Boolean);
+  const positions = STORYBOARD_ORDERS[storyboard.layout];
+  const orderText = positions.map((pos, index) => `Panel ${String.fromCharCode(65 + index)} is ${pos.toLowerCase()}`).join('; ');
+  const ledgerEntries = (spec.stateLedger ?? []).filter((entry) => entry.captureId === capture.id);
+
+  const lines = [
+    `Create one clean ${storyboard.layout} storyboard contact sheet containing exactly ${storyboard.panels.length} widescreen panels (${orderText}).`,
+    imageStylePrefix,
+    ...anchors,
+  ];
+  if (ledgerEntries.length > 0) {
+    lines.push('CONTINUITY STATE:');
+    for (const entry of ledgerEntries) {
+      const avoid = entry.mustAvoid?.length ? ` Avoid: ${entry.mustAvoid.join('; ')}.` : '';
+      lines.push(`- ${entry.subject}: ${entry.state}${avoid}`);
+    }
+  }
+  for (const [index, panel] of storyboard.panels.entries()) {
+    const label = String.fromCharCode(65 + index);
+    const pos = positions[index] ?? `SLOT ${index + 1}`;
+    lines.push(`PANEL ${label} - ${pos}:`);
+    lines.push(`MOMENT: ${panel.moment}`);
+    lines.push(`FRAMING: ${panel.framing}`);
+    lines.push(`ACTION: ${panel.action}`);
+    if (panel.mustAvoid?.length) {
+      lines.push(`AVOID: ${panel.mustAvoid.join('; ')}`);
+    }
+  }
+  lines.push(imageStyleSuffix);
+  return lines.join('\n\n');
+}
+
 export function buildKeyframeQueue(spec: EpisodeSpec, registry: AssetRegistry, assetsDir: string, episodeDir: string) {
   const { imageStylePrefix, imageStyleSuffix } = registry.globalStyle;
   return {
@@ -50,7 +102,14 @@ export function buildKeyframeQueue(spec: EpisodeSpec, registry: AssetRegistry, a
           outputFile: path.resolve(episodeDir, keyframe.outputFile),
         };
       };
-      const start = buildItem(capture.id, capture.keyframe);
+      const start = {
+        ...buildItem(capture.id, capture.keyframe),
+        ...(capture.storyboard ? {
+          storyboardLayout: capture.storyboard.layout,
+          storyboardPrompt: buildStoryboardPrompt(capture, spec, registry),
+          ...(capture.storyboard.outputFile ? { storyboardOutputFile: path.resolve(episodeDir, capture.storyboard.outputFile) } : {}),
+        } : {}),
+      };
       if (capture.video.frameMode !== 'start_end' || !capture.endKeyframe) return [start];
       return [start, {
         ...buildItem(`${capture.id}_end`, capture.endKeyframe),
@@ -113,6 +172,9 @@ export function buildVideoQueue(spec: EpisodeSpec, registry: AssetRegistry, epis
     }
 
     const resolution = video.resolution ?? (video.model === 'omni_1.2_flash' ? '360p' as const : undefined);
+    const stateLedger = (spec.stateLedger ?? [])
+      .filter((entry) => entry.captureId === captureId)
+      .map(({ subject, state, mustAvoid }) => ({ subject, state, ...(mustAvoid?.length ? { mustAvoid } : {}) }));
     const item = {
       captureId,
       model: video.model,
@@ -125,6 +187,7 @@ export function buildVideoQueue(spec: EpisodeSpec, registry: AssetRegistry, epis
       startFrameImage: startFrame.image,
       startFrameSha256: startFrame.sha256,
       ...(endFrame && { endFrameImage: endFrame.image, endFrameSha256: endFrame.sha256 }),
+      ...(stateLedger.length > 0 ? { stateLedger } : {}),
       assembledPrompt: `${video.prompt}\n\n${registry.globalStyle.videoStyleGuard}`,
       outputFile,
     };
