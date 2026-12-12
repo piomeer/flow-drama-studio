@@ -32,7 +32,7 @@
         "frameMode": "start_only",
         "spokenLanguage": "en",
         "expectedDialogue": "Is this your schoolbag?",
-        "prompt": "Xiaoyu lifts the schoolbag slightly and asks clearly, 'Is this your schoolbag?'",
+        "prompt": "CAMERA: 2D eye-level medium shot with a gentle slow push-in.\nAUDIO:\n  Dialogue: Xiaoyu speaks in a bright cheerful girl voice, \"Is this your schoolbag?\"\n  SFX: light fabric rustle as Xiaoyu lifts the schoolbag.\n  Ambient: quiet indoor morning room tone.\n  Not heard: no background music, no singing, no extra voices.\n0-2s: Xiaoyu stands behind the coffee table holding the teal-blue retro schoolbag with both hands and tilts her head curiously.\n2-4s: Xiaoyu raises the schoolbag slightly and asks clearly with flat 2D cartoon mouth shapes, \"Is this your schoolbag?\"\n4-5s: Xiaoyu holds the schoolbag forward with bright eyes and a closed expectant smile.\nFINAL FRAME: Xiaoyu stands behind the coffee table holding one teal-blue schoolbag forward, mouth closed in a warm smile.",
         "status": "pending",
         "outputFile": "raw_videos/S01.mp4"
       }

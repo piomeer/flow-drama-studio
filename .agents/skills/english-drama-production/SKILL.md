@@ -98,6 +98,27 @@ Maintain the exact hand-drawn 2D artwork of the approved start frame throughout.
 
 所有角色口型须保持关键帧的简洁平涂深棕线稿二维卡通嘴型（平滑平涂肤色，不得额外渲染立体嘴唇）。手持道具时明确动作与接触关系，例如 `Leo keeps BOTH hands firmly gripping the schoolbag throughout the shot.`。使用 `start_end` 首尾双帧时，**禁止让多名角色在画面左右大幅交叉换位**（例如把“左A中B右C”硬切成“左C中A右B”），以免补间在中途串换人物身份；首尾双帧只用于同站位动作演变、单人位移推进或推挤微调。涉及桌子、门框等前景障碍物的走位或追逐时，**必须用纯正向空间约束防止穿模**（例如 `All characters stay cleanly behind the wooden table, or step wide around the far open side of the table while keeping the solid table edge intact between camera and body.`），避免要求角色横跨前景桌面奔跑。避免 `Use no 3D CGI` 一类否定句，遵守 `globalStyle.forbiddenPromptTerms`，视频提示词不出现 `child`/`children`/`kid`/`kids`/`chant`/`song`/`sing`。
 
+### 结构化视频提示词模板与预检规范
+
+编写新镜头的视频提示词时，由已获批首帧/参考图承担角色外貌与服装，提示词正文聚焦运镜、时间片动作、`AUDIO:` 排音与收尾定格，并通过 `episode:validate` 自动预检（拦截 `"as before"` / `"the same room"` / `"still holding"` 等跨镜回指词、hex 色号 / Kelvin 色温 / 括号场景名等易溢出文字 Token，以及缺 `AUDIO:` 块）：
+
+```text
+CAMERA: 2D eye-level medium shot with a gentle slow push-in.
+AUDIO:
+  Dialogue: Xiaoyu speaks in a bright cheerful girl voice, "Is this your schoolbag?"
+  SFX: light fabric rustle as Xiaoyu lifts the schoolbag.
+  Ambient: quiet indoor morning room tone.
+  Not heard: no background music, no singing, no extra voices.
+0-2s: Xiaoyu stands behind the coffee table holding the teal-blue schoolbag with both hands and tilts her head curiously.
+2-4s: Xiaoyu raises the schoolbag slightly and speaks clearly with simple flat 2D cartoon mouth shapes, "Is this your schoolbag?"
+4-5s: Xiaoyu holds the schoolbag slightly forward with bright eyes and a closed expectant smile.
+FINAL FRAME: Xiaoyu stands behind the coffee table holding one teal-blue schoolbag forward, mouth closed in a warm smile.
+```
+
+- **节拍写法**：`Veo 3.1 - Lite` 可用 `0-1s` / `1-2s` 逐秒节拍；`Omni 1.2 Flash` 推荐 `0-2s` / `2-4s` / `4-6s` 区间拍，每拍只写 1 个清晰可见的动作变化。
+- **排音净度**：始终保留 `AUDIO:` 四段与 `Not heard: no background music, no singing, no extra voices.`，降低原片混入背景钢琴的概率。
+- **标点与自包含**：提示词中不使用全角破折号 `—`（改用 `:`、`,`、`.` 或 ` - `），不写依赖上一镜记忆的回指词。
+
 ## 4. Phase 3 · 本地 GPU 混合审计与导演检查
 
 ```text

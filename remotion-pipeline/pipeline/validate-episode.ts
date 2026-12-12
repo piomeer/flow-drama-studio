@@ -43,6 +43,81 @@ export interface EpisodeValidation {
   warnings: EpisodeIssue[];
 }
 
+const BACKWARD_REF_RULES: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
+  { pattern: /\bfrom\s+(?:segment|seg|shot|scene)\s+\d+/i, reason: 'refers back to another shot' },
+  { pattern: /\b(?:as|like)\s+in\s+(?:segment|seg|shot|scene)\s+\d+/i, reason: 'refers back to another shot' },
+  { pattern: /\b(?:the\s+same\s+(?:room|courtyard|location|bag|schoolbag|prop|costume|outfit|person|character|boy|girl|man|woman))\b/i, reason: '"the same X" assumes implicit memory' },
+  { pattern: /\bas\s+(?:before|established|previously|earlier)\b/i, reason: 'refers to earlier context' },
+  { pattern: /\bcontinuing\s+from\s+(?:before|the\s+previous|earlier)\b/i, reason: 'vague continuation; describe the incoming state in full' },
+  { pattern: /\bstill\s+(?:holding|wearing|wet|dirty|torn|open|closed|muddy)\b/i, reason: '"still X" assumes memory; state the current condition outright' },
+  { pattern: /\bsame\s+as\s+(?:above|before|previous)\b/i, reason: 'refers to earlier context' },
+  { pattern: /\bpreviously\s+(?:seen|shown|established)\b/i, reason: 'refers to earlier context' },
+];
+
+const TEXT_BLEED_RULES: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
+  { pattern: /#(?:[0-9a-f]{6}(?:[0-9a-f]{2})?)\b/i, reason: 'hex color code; use plain color words instead' },
+  { pattern: /#(?=[0-9a-f]*[a-f])[0-9a-f]{3,4}\b/i, reason: 'short hex color code; use plain color words instead' },
+  { pattern: /\b[1-9]\d{2,4}\s?K\b/, reason: 'Kelvin color temperature; use plain lighting words instead' },
+  {
+    pattern: /\((?:[A-Z][A-Za-z']*\s+){1,4}(?:Room|Courtyard|Hallway|Street|Lane|Interior|Exterior|Classroom|Kitchen|House|Garden|Park|School)\)/,
+    reason: 'bracketed set label may render as visible text',
+  },
+];
+
+/**
+ * Checks a keyframe or video prompt for cross-shot backward references,
+ * text-bleed tokens, em dashes, and missing AUDIO blocks on active videos.
+ */
+export function lintPromptPreflight(
+  prompt: string,
+  stage: 'keyframe' | 'endKeyframe' | 'video',
+  fieldPath: string,
+  options?: { checkAudioBlock?: boolean },
+): { errors: EpisodeIssue[]; warnings: EpisodeIssue[] } {
+  const errors: EpisodeIssue[] = [];
+  const warnings: EpisodeIssue[] = [];
+
+  for (const { pattern, reason } of BACKWARD_REF_RULES) {
+    const match = pattern.exec(prompt);
+    if (match) {
+      errors.push({
+        code: 'PROMPT_BACKWARD_REFERENCE',
+        path: fieldPath,
+        message: `Avoid backward reference ${JSON.stringify(match[0])} (${reason}); make each prompt self-contained.`,
+      });
+    }
+  }
+
+  for (const { pattern, reason } of TEXT_BLEED_RULES) {
+    const match = pattern.exec(prompt);
+    if (match) {
+      errors.push({
+        code: 'PROMPT_TEXT_BLEED_TOKEN',
+        path: fieldPath,
+        message: `Remove text-bleed token ${JSON.stringify(match[0])} (${reason}).`,
+      });
+    }
+  }
+
+  if (prompt.includes('\u2014')) {
+    warnings.push({
+      code: 'PROMPT_EM_DASH',
+      path: fieldPath,
+      message: 'Avoid em dashes (—) in prompts; use ":", ",", ".", or " - " instead.',
+    });
+  }
+
+  if (stage === 'video' && options?.checkAudioBlock && !/(?:^|\n)\s*AUDIO\s*:/i.test(prompt)) {
+    warnings.push({
+      code: 'VIDEO_PROMPT_MISSING_AUDIO_BLOCK',
+      path: fieldPath,
+      message: 'Add an explicit AUDIO: block (Dialogue / SFX / Ambient / Not heard) to prevent unwanted background music.',
+    });
+  }
+
+  return { errors, warnings };
+}
+
 interface ValidationOptions {
   assetsRegistry: AssetRegistry;
   assetsDir: string;
@@ -261,6 +336,11 @@ export function validateEpisodeSpec(
           });
         }
       }
+      const preflight = lintPromptPreflight(media.prompt, stage, `${field}.${stage}.prompt`, {
+        checkAudioBlock: stage === 'video' && capture.video.status !== 'approved',
+      });
+      errors.push(...preflight.errors);
+      warnings.push(...preflight.warnings);
       const output = media.outputFile;
       const outputKey = process.platform === 'win32' ? output.toLowerCase() : output;
       if (captureOutputs.has(outputKey)) {

@@ -775,3 +775,52 @@ test('globalStyle imageStyleSuffix and videoStyleGuard are scene-agnostic withou
   assert.doesNotMatch(registry.globalStyle.imageStyleSuffix, /courtyard/i);
   assert.doesNotMatch(registry.globalStyle.videoStyleGuard, /courtyard/i);
 });
+
+test('pre-flight prompt linter rejects backward references and text-bleed tokens', () => {
+  const spec = structuredClone(loadSpec());
+  spec.captures[0].keyframe.prompt = 'Xiaoyu stands in the same room as before, still holding #FFAA00 bag.';
+  spec.captures[1].video.prompt = 'Continuing from shot 1 under 5600K light (Living Room) #f0a.';
+  const result = lint(spec);
+  assert.equal(result.valid, false);
+  assert.deepEqual(
+    result.errors
+      .filter(({ code }) => code === 'PROMPT_BACKWARD_REFERENCE' || code === 'PROMPT_TEXT_BLEED_TOKEN')
+      .map(({ code, path: issuePath }) => [code, issuePath]),
+    [
+      ['PROMPT_BACKWARD_REFERENCE', 'captures[0].keyframe.prompt'],
+      ['PROMPT_BACKWARD_REFERENCE', 'captures[0].keyframe.prompt'],
+      ['PROMPT_BACKWARD_REFERENCE', 'captures[0].keyframe.prompt'],
+      ['PROMPT_TEXT_BLEED_TOKEN', 'captures[0].keyframe.prompt'],
+      ['PROMPT_BACKWARD_REFERENCE', 'captures[1].video.prompt'],
+      ['PROMPT_TEXT_BLEED_TOKEN', 'captures[1].video.prompt'],
+      ['PROMPT_TEXT_BLEED_TOKEN', 'captures[1].video.prompt'],
+      ['PROMPT_TEXT_BLEED_TOKEN', 'captures[1].video.prompt'],
+    ],
+  );
+});
+
+test('pre-flight prompt linter warns on em dashes and missing AUDIO blocks on pending videos', () => {
+  const spec = structuredClone(loadSpec());
+  // Approved legacy video without AUDIO: does not emit VIDEO_PROMPT_MISSING_AUDIO_BLOCK.
+  assert.equal(lint(spec).warnings.some(({ code }) => code === 'VIDEO_PROMPT_MISSING_AUDIO_BLOCK'), false);
+
+  spec.captures[1].keyframe.prompt = 'Xiaoyu smiles — 2K warm amber light.';
+  spec.captures[1].video.status = 'pending';
+  spec.captures[1].video.prompt = 'Xiaoyu waves at the 1K camera in warm amber light.';
+  const missingAudio = lint(spec);
+  assert.equal(missingAudio.valid, true);
+  assert.ok(missingAudio.warnings.some(({ code, path: p }) => code === 'PROMPT_EM_DASH' && p === 'captures[1].keyframe.prompt'));
+  assert.ok(missingAudio.warnings.some(({ code, path: p }) => code === 'VIDEO_PROMPT_MISSING_AUDIO_BLOCK' && p === 'captures[1].video.prompt'));
+  assert.equal(missingAudio.errors.some(({ code }) => code === 'PROMPT_TEXT_BLEED_TOKEN'), false);
+
+  spec.captures[1].video.prompt = [
+    'Xiaoyu waves warmly in the sunlit room.',
+    'AUDIO:',
+    '  Dialogue: Xiaoyu says, "Hello!" - bright and cheerful.',
+    '  Not heard: no background music, no singing.',
+  ].join('\n');
+  assert.equal(
+    lint(spec).warnings.some(({ code, path: p }) => code === 'VIDEO_PROMPT_MISSING_AUDIO_BLOCK' && p === 'captures[1].video.prompt'),
+    false,
+  );
+});

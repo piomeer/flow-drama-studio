@@ -47,10 +47,10 @@ npm run test:tts-audit
 
 - [x] **Baseline**: Sanitized initial baseline of the 4-phase `remotion-pipeline` + `cosyvoice-bridge` + production skill.
 - [ ] **Prompt & Pre-flight Upgrades**:
-  - Explicit 4-part `AUDIO:` block (including `Not heard:` exclusions) to reduce background music bleed.
-  - Second-by-second / interval beat choreography and self-contained `FINAL FRAME:` anchors.
-  - Mechanical pre-flight linter rules in `episode:validate` (backward-reference detection, token-bleed checks, state ledger verification).
-  - Multi-view turnaround character sheets & optional `2x1` / `3x1` storyboard contact-sheet previewing.
+  - [x] Explicit 4-part `AUDIO:` block (including `Not heard:` exclusions) to reduce background music bleed.
+  - [x] Second-by-second / interval beat choreography and self-contained `FINAL FRAME:` anchors.
+  - [x] Mechanical pre-flight linter rules in `episode:validate` (backward-reference detection, token-bleed checks, em-dash & missing `AUDIO:` warnings).
+  - [ ] State ledger verification & optional `2x1` / `3x1` storyboard contact-sheet previewing + multi-view turnaround character sheets.
 
 ## Acknowledgements / 致谢
 
