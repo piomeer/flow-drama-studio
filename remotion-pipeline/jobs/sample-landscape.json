@@ -1,0 +1,52 @@
+{
+  "jobId": "sample-landscape",
+  "compositionId": "AutoStoryboard",
+  "renderCover": true,
+  "coverFrame": 45,
+  "codec": "h264",
+  "props": {
+    "title": "Remotion 自动化视频流水线",
+    "subtitle": "横屏 16:9 数据驱动渲染验证样例",
+    "footer": "AI_M · Remotion Pipeline",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "introDurationSec": 1.2,
+    "outroDurationSec": 1.0,
+    "theme": {
+      "background": "#0f172a",
+      "surface": "#1e293b",
+      "primary": "#38bdf8",
+      "secondary": "#818cf8",
+      "text": "#f8fafc",
+      "mutedText": "#94a3b8"
+    },
+    "scenes": [
+      {
+        "id": "step-1",
+        "badge": "STAGE 01",
+        "title": "结构化 JSON 输入",
+        "subtitle": "使用 Zod Schema 自动校验内容与元数据",
+        "bullets": [
+          "动态计算分辨率、帧率与总时长",
+          "支持自动引入本地图片与配音素材"
+        ],
+        "highlight": "单条指令即可从文案脚本直出成片",
+        "durationSec": 2.0
+      },
+      {
+        "id": "step-2",
+        "badge": "STAGE 02",
+        "title": "单次打包 · 批量渲染",
+        "subtitle": "复用 Webpack Bundle 输出 MP4 与封面 PNG",
+        "bullets": [
+          "支持单任务渲染与目录级批量任务",
+          "自动生成 render-report.json 便于上游调度"
+        ],
+        "highlight": "端到端流水线校验通过即可接入生产",
+        "durationSec": 2.0,
+        "accentColor": "#34d399"
+      }
+    ]
+  }
+}

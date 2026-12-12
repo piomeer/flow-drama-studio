@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0",
+  "episodeId": "sample-ep01",
+  "episodeTitle": "Sample Episode: Whose Schoolbag?",
+  "cover": {
+    "captureId": "S01",
+    "headline": "Whose Schoolbag?"
+  },
+  "render": {
+    "landscape": { "width": 1920, "height": 1080 },
+    "portrait": { "width": 1080, "height": 1920 }
+  },
+  "bgmSrc": "bgm.jaunty",
+  "bgmDucking": true,
+  "bgmDuckingRatio": 0.35,
+  "captures": [
+    {
+      "id": "S01",
+      "refAssets": ["char.xiaoyu_v2", "scene.living_room_v2", "style.2d_v2"],
+      "keyframe": {
+        "model": "nano_banana_3",
+        "thinking": "medium",
+        "resolution": "1K",
+        "prompt": "Xiaoyu stands behind the low wooden coffee table in the sunlit living room holding a teal-blue retro schoolbag with both hands and tilting her head curiously.",
+        "status": "pending",
+        "outputFile": "keyframes/S01.jpg"
+      },
+      "video": {
+        "model": "omni_1.2_flash",
+        "resolution": "360p",
+        "durationSec": 5,
+        "frameMode": "start_only",
+        "spokenLanguage": "en",
+        "expectedDialogue": "Is this your schoolbag?",
+        "prompt": "Xiaoyu lifts the schoolbag slightly and asks clearly, 'Is this your schoolbag?'",
+        "status": "pending",
+        "outputFile": "raw_videos/S01.mp4"
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "id": "shot-1",
+      "label": "Ask about bag",
+      "captureId": "S01",
+      "trimStartSec": 0.2,
+      "trimEndSec": 4.5,
+      "originalVolume": 1,
+      "subtitles": [
+        {
+          "english": "Is this your schoolbag?",
+          "chinese": "这是你的书包吗？",
+          "startSec": 0.2,
+          "endSec": 3.5
+        }
+      ]
+    }
+  ]
+}

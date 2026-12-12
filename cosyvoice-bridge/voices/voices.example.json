@@ -1,0 +1,24 @@
+[
+  {
+    "id": "brother",
+    "display_name": "Older Brother",
+    "role_description": "Teenage boy voice, bright and energetic, supports Chinese-English mixed speech.",
+    "reference_wav": "samples/brother_ref.wav",
+    "reference_text": "Go on, tell them what it is.",
+    "default_mode": "instruct2",
+    "default_instruct": "Speak with a cheerful, warm teenage boy tone",
+    "default_seed": 42,
+    "source_info": "Replace with your own authorized 24 kHz mono 16-bit PCM WAV sample."
+  },
+  {
+    "id": "xiaoyu",
+    "display_name": "Xiaoyu",
+    "role_description": "8-year-old girl voice for English dialogue.",
+    "reference_wav": "samples/xiaoyu_ref.wav",
+    "reference_text": "What's this?",
+    "default_mode": "zero_shot",
+    "default_instruct": "Speak English in a bright, curious girl voice",
+    "default_seed": 42,
+    "source_info": "Replace with your own authorized 24 kHz mono 16-bit PCM WAV sample."
+  }
+]

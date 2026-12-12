@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "defaults": {
+    "sfxTargetLufs": -14,
+    "bgmTargetLufs": -20,
+    "sampleRate": 44100
+  },
+  "assets": {
+    "sfx.ding": {
+      "kind": "sfx",
+      "file": "sfx/ding.wav",
+      "label": "Correct answer chime",
+      "tags": ["correct", "bell", "ding"],
+      "license": "CC0 1.0 Universal (Public Domain)",
+      "sourceName": "Kenney Interface Sounds",
+      "sourceUrl": "https://kenney.nl/assets/interface-sounds",
+      "durationSec": 0.52
+    },
+    "bgm.jaunty": {
+      "kind": "bgm",
+      "file": "bgm/jaunty.wav",
+      "label": "Jaunty light comedy loop",
+      "tags": ["comedy", "playful", "loop"],
+      "license": "CC-BY 4.0",
+      "sourceName": "Kevin MacLeod (incompetech.com)",
+      "sourceUrl": "https://incompetech.com/",
+      "attribution": "\"Jaunty Gumption\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License",
+      "durationSec": 118.0
+    }
+  }
+}

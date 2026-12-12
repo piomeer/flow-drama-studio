@@ -1,0 +1,38 @@
+# Dependencies & build artifacts
+node_modules/
+remotion-pipeline/out/
+remotion-pipeline/public/
+*.tsbuildinfo
+
+# Media & large binary assets (keep code, specs, and templates only)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+
+# Model weights & Python artifacts
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.bin
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment, secrets, logs & OS junk
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

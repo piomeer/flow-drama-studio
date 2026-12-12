@@ -1,0 +1,45 @@
+{
+  "name": "remotion-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated video generation and batch rendering pipeline powered by Remotion v4",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "browser:ensure": "remotion browser ensure",
+    "pipeline": "tsx pipeline/render.ts",
+    "tts:sync": "tsx pipeline/sync-tts.ts",
+    "tts:audit": "tsx pipeline/audit-tts.ts",
+    "episode:validate": "tsx pipeline/compile-episode.ts --validate-only",
+    "episode:compile": "tsx pipeline/compile-episode.ts",
+    "episode:analyze": "tsx pipeline/analyze-media.ts",
+    "audio:clean": "tsx pipeline/clean-vocals.ts",
+    "audio:import": "tsx pipeline/import-audio-asset.ts",
+    "test:episode": "tsx pipeline/episode-compiler.test.ts",
+    "test:analyze": "tsx pipeline/analyze-media.test.ts",
+    "test:audio": "tsx pipeline/audio-assets.test.ts",
+    "test:vocals": "tsx pipeline/clean-vocals.test.ts",
+    "test:tts": "tsx pipeline/tts-sync.test.ts",
+    "test:tts-audit": "tsx pipeline/audit-tts.test.ts",
+    "pipeline:sample": "tsx pipeline/render.ts --job jobs/sample-landscape.json --still",
+    "pipeline:batch": "tsx pipeline/render.ts --batch jobs --still",
+    "test": "tsx pipeline/smoke-test.ts"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.547",
+    "@remotion/cli": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.547",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

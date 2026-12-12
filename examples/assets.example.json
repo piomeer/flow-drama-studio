@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0",
+  "policy": "Reuse existing locked characters, scenes, and props by their registered IDs and reference images. Before introducing any new character, scene, or prop, confirm and register it here first.",
+  "globalStyle": {
+    "imageStylePrefix": "Create a widescreen keyframe for a purely hand-drawn 2D animated series. Use crisp dark-brown ink outlines, warm gouache backgrounds, and gently shaded flat colors.",
+    "imageStyleSuffix": "Match the reference artwork and keep faces, clothing, props, and scene background details consistent. Leave the frame free of lettering, captions, and logos.",
+    "videoStyleGuard": "Maintain the exact hand-drawn 2D artwork of the approved start frame throughout. Preserve the crisp dark-brown ink outlines, flat warm cel shading, painted 2D background matching the approved frame setting, consistent character designs, and simple flat dark-brown ink-line 2D cartoon mouths directly matching the approved keyframes with smooth flat cel-shaded skin around every mouth.",
+    "forbiddenPromptTerms": [
+      "--ar",
+      "--v",
+      "--style",
+      "--s",
+      "--q",
+      "--seed",
+      "--no",
+      "4K",
+      "8K",
+      "3D",
+      "CGI",
+      "Pixar",
+      "photoreal",
+      "photorealism",
+      "photorealistic",
+      "live action",
+      "live-action"
+    ]
+  },
+  "assets": {
+    "char.xiaoyu_v2": {
+      "kind": "character",
+      "locked": true,
+      "voiceId": "xiaoyu",
+      "referenceImages": [
+        "characters/xiaoyu.jpg"
+      ],
+      "promptAnchor": "Xiaoyu is a lively 2D cartoon schoolgirl with black hair in two high buns tied with cream ribbon bows, a light sky-blue t-shirt under an open cream cardigan, and dark pants."
+    },
+    "char.brother_v2": {
+      "kind": "character",
+      "locked": true,
+      "voiceId": "brother",
+      "referenceImages": [
+        "characters/brother.jpg"
+      ],
+      "promptAnchor": "Xiaoyu's teenage older brother has tousled black hair, thick dark eyebrows, a heather-gray hoodie, and dark trousers."
+    },
+    "scene.living_room_v2": {
+      "kind": "scene",
+      "locked": true,
+      "referenceImages": [
+        "scenes/living_room.jpg"
+      ],
+      "promptAnchor": "Use the same warm sunlit indoor living room with cream walls, light wood floorboards, soft window curtains, a muted-green sofa, and a low light-wood coffee table."
+    },
+    "style.2d_v2": {
+      "kind": "style",
+      "locked": true,
+      "referenceImages": [
+        "style_anchors/2d_main.jpg"
+      ],
+      "promptAnchor": "Match the exact hand-drawn 2D cartoon animation style with crisp dark-brown ink outlines and clean flat cel-shaded colors."
+    }
+  }
+}

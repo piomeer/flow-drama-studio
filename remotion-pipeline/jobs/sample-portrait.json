@@ -1,0 +1,53 @@
+{
+  "jobId": "sample-portrait",
+  "compositionId": "AutoStoryboard",
+  "renderCover": true,
+  "coverFrame": 50,
+  "codec": "h264",
+  "props": {
+    "title": "小学英语跟读卡片",
+    "subtitle": "Unit 4 · Fun with Numbers (竖屏 9:16 样例)",
+    "footer": "AI_M · 英语动画自动化模板",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "introDurationSec": 1.2,
+    "outroDurationSec": 1.0,
+    "theme": {
+      "background": "#172554",
+      "surface": "#1e3a8a",
+      "primary": "#fbbf24",
+      "secondary": "#38bdf8",
+      "text": "#f8fafc",
+      "mutedText": "#bfdbfe"
+    },
+    "scenes": [
+      {
+        "id": "word-1",
+        "badge": "WORD 01",
+        "title": "Count · /kaʊnt/",
+        "subtitle": "v. 数数；计算总数",
+        "bullets": [
+          "Let's count from one to ten!",
+          "让我们从一数到十吧！"
+        ],
+        "highlight": "跟读提示：注意尾音 /t/ 清晰轻读",
+        "durationSec": 2.0,
+        "accentColor": "#fbbf24"
+      },
+      {
+        "id": "word-2",
+        "badge": "WORD 02",
+        "title": "Twelve · /twelv/",
+        "subtitle": "num. 十二",
+        "bullets": [
+          "I have twelve colorful pencils.",
+          "我有十二支彩色铅笔。"
+        ],
+        "highlight": "记忆技巧：two -> twelve",
+        "durationSec": 2.0,
+        "accentColor": "#34d399"
+      }
+    ]
+  }
+}
