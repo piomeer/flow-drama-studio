@@ -906,3 +906,15 @@ test('storyboard validates layout panel count and compiles contact-sheet prompt 
   assert.match(s01.storyboardPrompt ?? '', /Do not add extra bags/);
   assert.equal(Object.hasOwn(items[1], 'storyboardPrompt'), false);
 });
+
+test('buildVideoQueue does not duplicate videoStyleGuard when already present in video.prompt', () => {
+  const spec = loadSpec();
+  const registry = loadRegistry();
+  const guard = registry.globalStyle.videoStyleGuard.trim();
+  spec.captures[1].video.status = 'pending';
+  spec.captures[1].video.prompt = `${guard}\n\nCAMERA: 2D eye-level medium shot.`;
+  const queue = buildVideoQueue(spec, registry, episodeDir);
+  const item = queue.ready.find(({ captureId }) => captureId === spec.captures[1].id);
+  assert.ok(item);
+  assert.equal(item.assembledPrompt.split(guard).length - 1, 1);
+});

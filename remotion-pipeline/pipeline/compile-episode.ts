@@ -175,6 +175,8 @@ export function buildVideoQueue(spec: EpisodeSpec, registry: AssetRegistry, epis
     const stateLedger = (spec.stateLedger ?? [])
       .filter((entry) => entry.captureId === captureId)
       .map(({ subject, state, mustAvoid }) => ({ subject, state, ...(mustAvoid?.length ? { mustAvoid } : {}) }));
+    const styleGuard = registry.globalStyle.videoStyleGuard.trim();
+    const assembledPrompt = video.prompt.includes(styleGuard) ? video.prompt : `${video.prompt}\n\n${styleGuard}`;
     const item = {
       captureId,
       model: video.model,
@@ -188,7 +190,7 @@ export function buildVideoQueue(spec: EpisodeSpec, registry: AssetRegistry, epis
       startFrameSha256: startFrame.sha256,
       ...(endFrame && { endFrameImage: endFrame.image, endFrameSha256: endFrame.sha256 }),
       ...(stateLedger.length > 0 ? { stateLedger } : {}),
-      assembledPrompt: `${video.prompt}\n\n${registry.globalStyle.videoStyleGuard}`,
+      assembledPrompt,
       outputFile,
     };
     if (isCompleted) completed.push(item);
